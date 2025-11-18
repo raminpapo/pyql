@@ -1,0 +1,54 @@
+# Documentation: zero_curve.pxd.in
+
+## File Metadata
+
+- **Path:** `quantlib/termstructures/yields/zero_curve.pxd.in`
+- **Size:** 327 bytes (11 lines)
+- **Language:** text
+- **Extension:** `.in`
+
+## Overview
+
+This is a text source file.
+
+**Code Statistics:**
+- Classes: 0
+- Functions/Methods: 2
+- Lines of code: 11
+
+## Source Code
+
+```text
+from ..yield_term_structure cimport YieldTermStructure
+cimport quantlib.math._interpolations as intpl
+from . cimport _zero_curve as _zc
+
+{{for I in ["Linear", "LogLinear", "BackwardFlat", "Cubic"]}}
+cdef class {{I}}InterpolatedZeroCurve(YieldTermStructure):
+    cdef _zc.InterpolatedZeroCurve[intpl.{{I}}]* _curve
+
+
+{{endfor}}
+
+```
+
+## Detailed Analysis
+
+See source code above for implementation details.
+
+## Keywords Extracted
+
+2 keywords identified (see `zero_curve.pxd.in_kw.md`)
+
+## Related Files
+
+**Imported modules:**
+
+- `.`
+- `..yield_term_structure`
+- `YieldTermStructure`
+- `_zero_curve`
+- `quantlib.math._interpolations`
+
+---
+*Generated: 2025-11-18 08:04:21*

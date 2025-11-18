@@ -1,0 +1,118 @@
+# Documentation: payoffs.pyx
+
+## File Metadata
+
+- **Path:** `quantlib/payoffs.pyx`
+- **Size:** 1,543 bytes (63 lines)
+- **Language:** cython
+- **Extension:** `.pyx`
+
+## Overview
+
+This is a cython source file.
+
+**Code Statistics:**
+- Classes: 3
+- Functions/Methods: 10
+- Lines of code: 63
+
+## Source Code
+
+```cython
+include 'types.pxi'
+from cython.operator import dereference as deref
+
+# cython imports
+from .option cimport OptionType
+
+cdef inline _payoffs.PlainVanillaPayoff* _get_payoff(PlainVanillaPayoff payoff):
+    return <_payoffs.PlainVanillaPayoff*> payoff._thisptr.get()
+
+cdef class Payoff:
+
+    def __repr__(self):
+        if self._thisptr:
+            return self._thisptr.get().description().decode('utf-8')
+        else:
+            raise ValueError("Abstract Payoff")
+
+    def __str__(self):
+        if self._thisptr:
+            return self._thisptr.get().name().decode('utf-8')
+
+    def __call__(self, Real price):
+        return deref(self._thisptr)(price)
+
+
+cdef class StrikedTypePayoff(Payoff):
+    pass
+
+
+cdef class PlainVanillaPayoff(StrikedTypePayoff):
+    """ Plain vanilla payoff.
+
+    Parameters
+    ----------
+
+    option_type: :class:`~quantlib.option.OptionType`
+        The type of option, can be either `Call` or `Put`
+    strike: double
+        The strike value
+
+    """
+
+    def __init__(self, OptionType option_type, double strike):
+
+        self._thisptr = shared_ptr[_payoffs.Payoff](
+            new _payoffs.PlainVanillaPayoff(
+                option_type, <Real>strike
+            )
+        )
+
+    property option_type:
+        """ Exposes the internal option type.
+
+        The type can be converted to str using the OptionType enum.
+
+        """
+        def __get__(self):
+            return _get_payoff(self).optionType()
+
+    property strike:
+        def __get__(self):
+            return _get_payoff(self).strike()
+
+```
+
+## Detailed Analysis
+
+### Classes Defined
+
+- `Payoff`
+- `StrikedTypePayoff`
+- `PlainVanillaPayoff`
+
+### Functions/Methods
+
+- `__repr__()`
+- `__str__()`
+- `__call__()`
+- `__init__()`
+- `__get__()`
+- `__get__()`
+
+## Keywords Extracted
+
+10 keywords identified (see `payoffs.pyx_kw.md`)
+
+## Related Files
+
+**Imported modules:**
+
+- `.option`
+- `OptionType`
+- `cython.operator`
+- `dereference`
+
+---
+*Generated: 2025-11-18 08:04:21*

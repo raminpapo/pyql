@@ -1,0 +1,134 @@
+# Documentation: _imm.pxd
+
+## File Metadata
+
+- **Path:** `quantlib/time/_imm.pxd`
+- **Size:** 2,501 bytes (83 lines)
+- **Language:** cython
+- **Extension:** `.pxd`
+
+## Overview
+
+"""
+ Copyright (C) 2014, Enthought Inc
+ Copyright (C) 2014, Patrick Henaff
+
+ This program is distributed in the hope that it will be useful, but WITHOUT
+ ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ FOR A PARTICULAR PURPOSE.  See the license for more details.
+"""
+
+**Code Statistics:**
+- Classes: 0
+- Functions/Methods: 10
+- Lines of code: 83
+
+## Source Code
+
+```cython
+"""
+ Copyright (C) 2014, Enthought Inc
+ Copyright (C) 2014, Patrick Henaff
+
+ This program is distributed in the hope that it will be useful, but WITHOUT
+ ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ FOR A PARTICULAR PURPOSE.  See the license for more details.
+"""
+
+from libcpp cimport bool
+from libcpp.string cimport string
+from ._date cimport Date
+
+
+cdef extern from 'ql/time/imm.hpp' namespace "QuantLib::IMM" nogil:
+
+    # Main cycle of the International %Money Market (a.k.a. %IMM) months
+    cdef enum Month:
+        F
+        G
+        H
+        J
+        K
+        M
+        N
+        Q
+        U
+        V
+        X
+        Z
+
+    # returns whether or not the given date is an IMM date
+    cdef bool isIMMdate(Date& d, bool mainCycle)
+
+    # returns whether or not the given string is an IMM code
+    cdef bool isIMMcode(string& immCode, bool mainCycle)
+
+    # returns the IMM code for the given date
+    # (e.g. H3 for March 20th, 2013).
+    # warning It raises an exception if the input
+    # date is not an IMM date
+
+    cdef string code(Date& immDate) except +
+
+    # returns the IMM date for the given IMM code
+    # (e.g. March 20th, 2013 for H3).
+    # It raises an exception if the input
+    # string is not an IMM code
+
+    cdef Date date(string& immCode, Date& referenceDate) except +
+
+    # next IMM date following the given date
+    # returns the 1st delivery date for next contract listed in the
+    #    International Money Market section of the Chicago Mercantile
+    #    Exchange.
+
+    cdef Date nextDate(Date& d, bool mainCycle)
+
+    # next IMM date following the given IMM code
+    # returns the 1st delivery date for next contract listed in the
+    # International Money Market section of the Chicago Mercantile
+    # Exchange.
+
+    cdef Date nextDate(string& immCode,
+                       bool mainCycle,
+                       Date& referenceDate) except +
+
+    # next IMM code following the given date
+    # returns the IMM code for next contract listed in the
+    #    International Money Market section of the Chicago Mercantile
+    #    Exchange.
+
+    cdef string nextCode(Date& d, bool mainCycle)
+
+    # next IMM code following the given code
+    # returns the IMM code for next contract listed in the
+    #    International Money Market section of the Chicago Mercantile
+    #    Exchange.
+
+    cdef string nextCode(string& immCode,
+                         bool mainCycle,
+                         Date& referenceDate) except +
+
+```
+
+## Detailed Analysis
+
+See source code above for implementation details.
+
+## Keywords Extracted
+
+14 keywords identified (see `_imm.pxd_kw.md`)
+
+## Related Files
+
+**Imported modules:**
+
+- `._date`
+- `Date`
+- `bool`
+- `libcpp`
+- `libcpp.string`
+- `string`
+
+---
+*Generated: 2025-11-18 08:04:21*

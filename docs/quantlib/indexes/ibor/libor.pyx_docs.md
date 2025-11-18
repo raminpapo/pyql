@@ -1,0 +1,127 @@
+# Documentation: libor.pyx
+
+## File Metadata
+
+- **Path:** `quantlib/indexes/ibor/libor.pyx`
+- **Size:** 2,068 bytes (63 lines)
+- **Language:** cython
+- **Extension:** `.pyx`
+
+## Overview
+
+    """ Base class for all BBA LIBOR indexes but the EUR, O/N, and S/N ones
+    LIBOR fixed by BBA.
+
+        See <http://www.bba.org.uk/bba/jsp/polopoly.jsp?d=225&a=1414>.
+    """
+
+**Code Statistics:**
+- Classes: 2
+- Functions/Methods: 5
+- Lines of code: 63
+
+## Source Code
+
+```cython
+# Copyright (C) 2011, Enthought Inc
+# Copyright (C) 2011, Patrick Henaff
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT
+# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+# FOR A PARTICULAR PURPOSE.  See the license for more details.
+
+include '../../types.pxi'
+
+# Cython standard cimports
+from cython.operator cimport dereference as deref
+from cpython cimport bool
+from libcpp.string cimport string
+
+# QuantLib header cimports
+from . cimport _libor
+cimport quantlib._index as _in
+cimport quantlib.time._calendar as _calendar
+
+# PyQL cimport
+from quantlib.handle cimport shared_ptr
+from quantlib.termstructures.yield_term_structure cimport HandleYieldTermStructure
+from quantlib.currency.currency cimport Currency
+from quantlib.time.calendar cimport Calendar
+from quantlib.time.date cimport Period
+from quantlib.time.daycounter cimport DayCounter
+
+
+cdef class Libor(IborIndex):
+    """ Base class for all BBA LIBOR indexes but the EUR, O/N, and S/N ones
+    LIBOR fixed by BBA.
+
+        See <http://www.bba.org.uk/bba/jsp/polopoly.jsp?d=225&a=1414>.
+    """
+
+    def __init__(self,
+        basestring familyName,
+        Period tenor not None,
+        Natural settlementDays,
+        Currency currency not None,
+        Calendar financial_center_calendar not None,
+        DayCounter dayCounter not None,
+        HandleYieldTermStructure ts not None=HandleYieldTermStructure()):
+
+        # convert the Python str to C++ string
+        cdef string familyName_string = familyName.encode('utf-8')
+
+        self._thisptr = shared_ptr[_in.Index](
+        new _libor.Libor(
+            familyName_string,
+            deref(tenor._thisptr),
+            settlementDays,
+            deref(currency._thisptr),
+            financial_center_calendar._thisptr,
+            deref(dayCounter._thisptr),
+            ts.handle))
+
+    @property
+    def joint_calendar(self):
+        cdef Calendar cal = Calendar.__new__(Calendar)
+        cal._thisptr = (<_libor.Libor*>self._thisptr.get()).jointCalendar()
+        return cal
+
+```
+
+## Detailed Analysis
+
+### Classes Defined
+
+- `Libor`
+
+### Functions/Methods
+
+- `__init__()`
+- `joint_calendar()`
+
+## Keywords Extracted
+
+18 keywords identified (see `libor.pyx_kw.md`)
+
+## Related Files
+
+**Imported modules:**
+
+- `.`
+- `Calendar`
+- `Currency`
+- `DayCounter`
+- `HandleYieldTermStructure`
+- `Period`
+- `_libor`
+- `bool`
+- `cpython`
+- `cython.operator`
+- `dereference`
+- `from`
+- `libcpp.string`
+- `quantlib._index`
+- `quantlib.currency.currency`
+
+---
+*Generated: 2025-11-18 08:04:21*

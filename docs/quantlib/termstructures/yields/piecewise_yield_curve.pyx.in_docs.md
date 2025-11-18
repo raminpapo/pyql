@@ -1,0 +1,216 @@
+# Documentation: piecewise_yield_curve.pyx.in
+
+## File Metadata
+
+- **Path:** `quantlib/termstructures/yields/piecewise_yield_curve.pyx.in`
+- **Size:** 5,501 bytes (163 lines)
+- **Language:** text
+- **Extension:** `.in`
+
+## Overview
+
+This is a text source file.
+
+**Code Statistics:**
+- Classes: 2
+- Functions/Methods: 13
+- Lines of code: 163
+
+## Source Code
+
+```text
+from quantlib.types cimport Natural, Real
+from cython.operator cimport dereference as deref
+from libcpp.pair cimport pair
+from libcpp.vector cimport vector
+
+from quantlib.handle cimport shared_ptr
+
+from . cimport _rate_helpers as _rh
+from .. cimport _yield_term_structure as _yts
+
+from .rate_helpers cimport RateHelper
+from quantlib.time.date cimport Date, date_from_qldate
+cimport quantlib.time._date as _date
+from quantlib.time.daycounter cimport DayCounter
+from quantlib.time.calendar cimport Calendar
+from quantlib.math.interpolation cimport Linear, LogLinear, BackwardFlat, Cubic
+from .bootstraptraits cimport BootstrapTrait
+from itertools import product
+
+
+class PiecewiseYieldCurve:
+    """A piecewise yield curve.
+
+    ``Generics`` class parametered by a couple (trait, interpolator).
+
+    Parameters
+    ----------
+    trait : BootstrapTrait
+        the kind of curve. Must be either 'BootstrapTrait.Discount', 'BootstrapTrait.ZeroYield'
+         or 'BootstrapTrait.ForwardRate'
+    interpolator : Interpolator
+        the kind of interpolator. Must be either 'Linear', 'LogLinear', 'BackwardFlat' or
+        'Cubic'
+
+
+    """
+    def __class_getitem__(cls, tuple tup):
+        T, I = tup
+        return globals()[f"{T.name}{I.__name__}PiecewiseYieldCurve"]
+
+{{py: from itertools import product}}
+{{for T, I in product(["Discount", "ZeroYield", "ForwardRate"], ["Linear", "LogLinear", "BackwardFlat", "Cubic"])}}
+cdef class {{T}}{{I}}PiecewiseYieldCurve(YieldTermStructure):
+    def __init__(self, Natural settlement_days, Calendar calendar not None,
+                 list helpers, DayCounter daycounter not None,
+                 {{I}} i={{I}}(),
+                 Real accuracy = 1e-12):
+        """ Floating yield curve
+
+        updating evaluation_date in Settings will change the reference_date.
+
+        Parameters
+        ----------
+        settlement_days : int
+            The settlement date
+        calendar: quantlib.time.calendar.Calendar
+            curve's calendar
+        helpers : list of quantlib.termstructures.rate_helpers.RateHelper
+           a list of rate helpers used to create the curve
+        day_counter : quantlib.time.day_counter.DayCounter
+            the day counter used by this curve
+        accuracy : double (default 1e-12)
+            the tolerance
+
+        """
+
+        self.trait = BootstrapTrait.{{T}}
+        if len(helpers) == 0:
+            raise ValueError('Cannot initialize curve with no helpers')
+
+        # convert Python list to std::vector
+        cdef vector[shared_ptr[_rh.RateHelper]] instruments
+
+        for helper in helpers:
+            instruments.push_back((<RateHelper?> helper)._thisptr)
+
+        self._thisptr.reset(
+            new _pyc.PiecewiseYieldCurve[_trait.{{T}}, intpl.{{I}}](
+                settlement_days, calendar._thisptr, instruments,
+                deref(daycounter._thisptr),
+                i._thisptr,
+                _pyc.PiecewiseYieldCurve[_trait.{{T}}, intpl.{{I}}].bootstrap_type(accuracy)
+            )
+        )
+
+    cdef inline _pyc.PiecewiseYieldCurve[_trait.{{T}}, intpl.{{I}}]* curve(self) noexcept nogil:
+        return <_pyc.PiecewiseYieldCurve[_trait.{{T}}, intpl.{{I}}]*>self._thisptr.get()
+
+    @classmethod
+    def from_reference_date(cls, Date reference_date, list helpers,
+                            DayCounter daycounter not None, {{I}} i={{I}}(),
+                            Real accuracy=1e-12):
+        """Fixed `reference_date` yield curve
+
+        Parameters
+        ----------
+        reference_date : quantlib.time.date.Date
+            The curve's reference date
+        calendar: quantlib.time.calendar.Calendar
+            curve's calendar
+        helpers : list of quantlib.termstructures.rate_helpers.RateHelper
+           a list of rate helpers used to create the curve
+        day_counter : quantlib.time.day_counter.DayCounter
+            the day counter used by this curve
+        accuracy : double (default 1e-12)
+            the tolerance
+
+        """
+
+        if len(helpers) == 0:
+            raise ValueError('Cannot initialize curve with no helpers')
+
+        # convert Python list to std::vector
+        cdef vector[shared_ptr[_rh.RateHelper]] instruments
+        cdef {{T}}{{I}}PiecewiseYieldCurve instance = cls.__new__(cls)
+
+        for helper in helpers:
+            instruments.push_back((<RateHelper?> helper)._thisptr)
+
+        instance.trait = BootstrapTrait.{{T}}
+        instance._thisptr.reset(
+            new _pyc.PiecewiseYieldCurve[_trait.{{T}}, intpl.{{I}}](
+                reference_date._thisptr, instruments, deref(daycounter._thisptr),
+                i._thisptr,
+                _pyc.PiecewiseYieldCurve[_trait.{{T}}, intpl.{{I}}].bootstrap_type(accuracy)
+            )
+        )
+        return instance
+
+
+    @property
+    def data(self):
+        """list of curve data"""
+        return self.curve().data()
+
+    @property
+    def times(self):
+        """list of curve times"""
+        return self.curve().times()
+
+    @property
+    def dates(self):
+        """list of curve dates"""
+        cdef list r  = []
+        cdef _date.Date qldate
+        for qldate in self.curve().dates():
+            r.append(date_from_qldate(qldate))
+
+        return r
+
+    @property
+    def nodes(self):
+        cdef:
+            list r = []
+            pair[_date.Date, double] p
+            vector[pair[_date.Date, double]] v = self.curve().nodes()
+        for p in v:
+            r.append((date_from_qldate(p.first), p.second))
+        return r
+
+
+{{endfor}}
+
+```
+
+## Detailed Analysis
+
+See source code above for implementation details.
+
+## Keywords Extracted
+
+14 keywords identified (see `piecewise_yield_curve.pyx.in_kw.md`)
+
+## Related Files
+
+**Imported modules:**
+
+- `.`
+- `..`
+- `.bootstraptraits`
+- `.rate_helpers`
+- `BootstrapTrait`
+- `Calendar`
+- `Date`
+- `DayCounter`
+- `Linear`
+- `Natural`
+- `RateHelper`
+- `_rate_helpers`
+- `_yield_term_structure`
+- `cython.operator`
+- `dereference`
+
+---
+*Generated: 2025-11-18 08:04:21*

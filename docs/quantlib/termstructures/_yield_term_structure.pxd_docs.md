@@ -1,0 +1,137 @@
+# Documentation: _yield_term_structure.pxd
+
+## File Metadata
+
+- **Path:** `quantlib/termstructures/_yield_term_structure.pxd`
+- **Size:** 3,373 bytes (75 lines)
+- **Language:** cython
+- **Extension:** `.pxd`
+
+## Overview
+
+"""
+ Copyright (C) 2011, Enthought Inc
+ Copyright (C) 2011, Patrick Henaff
+
+ This program is distributed in the hope that it will be useful, but WITHOUT
+ ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ FOR A PARTICULAR PURPOSE.  See the license for more details.
+"""
+
+**Code Statistics:**
+- Classes: 1
+- Functions/Methods: 2
+- Lines of code: 75
+
+## Source Code
+
+```cython
+"""
+ Copyright (C) 2011, Enthought Inc
+ Copyright (C) 2011, Patrick Henaff
+
+ This program is distributed in the hope that it will be useful, but WITHOUT
+ ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ FOR A PARTICULAR PURPOSE.  See the license for more details.
+"""
+from quantlib.types cimport *
+
+from libcpp cimport bool
+from libcpp.vector cimport vector
+
+from quantlib.handle cimport shared_ptr, Handle, RelinkableHandle
+from quantlib.time._calendar cimport Calendar
+from quantlib.time._date cimport Date, Period
+from quantlib.time._daycounter cimport DayCounter
+from quantlib.time._period cimport Frequency
+cimport quantlib._quote as _qt
+from quantlib._interest_rate cimport InterestRate
+from quantlib.compounding cimport Compounding
+from .._termstructure cimport TermStructure
+
+cdef extern from 'ql/termstructures/yieldtermstructure.hpp' namespace 'QuantLib' nogil:
+
+    cdef cppclass YieldTermStructure(TermStructure):
+        YieldTermStructure(DayCounter& dc,
+                           vector[Handle[_qt.Quote]]& jumps,
+                           vector[Date]& jumpDates,
+                           ) except +
+        DiscountFactor discount(Date& d, bool extrapolate) except +
+        DiscountFactor discount(Time t, bool extrapolate) except +
+        InterestRate zeroRate(Date& d,
+                              DayCounter& resultDayCounter,
+                              Compounding comp,
+                              Frequency freq,  # = Annual
+                              bool extrapolate  # = False
+                              ) except +
+        InterestRate zeroRate(Time t,
+                              Compounding comp,
+                              Frequency freq, # = Annual
+                              bool extrapolate
+                              ) except +
+        InterestRate forwardRate(Date& d1,
+                                 Date& d2,
+                                 DayCounter& resultDayCounter,
+                                 Compounding comp,
+                                 Frequency freq,  # = Annual
+                                 bool extrapolate  # = False
+                             ) except +
+        InterestRate forwardRate(Date& d1,
+                                 Period& p,
+                                 DayCounter& resultDayCounter,
+                                 Compounding comp,
+                                 Frequency freq,
+                                 bool extrapolate,
+                                 ... # can't specify the types otherwise cython can't find suitable method
+                                 # Date& d1,
+                                 # Period& p,
+                                 # DayCounter& resultDayCounter,
+                                 # Compounding comp,
+                                 # Frequency freq, # = Annual
+                                 # bool extrapolate # = False
+                                 ) except +
+        InterestRate forwardRate(Time t1,
+                                 Time t2,
+                                 Compounding comp,
+                                 Frequency freq, # = Annual
+                                 bool extrapolate # = False
+                                 ) except +
+
+        bool allowsExtrapolation()
+        void enableExtrapolation()
+        void disableExtrapolation()
+
+```
+
+## Detailed Analysis
+
+### Classes Defined
+
+- `YieldTermStructure`
+
+## Keywords Extracted
+
+11 keywords identified (see `_yield_term_structure.pxd_kw.md`)
+
+## Related Files
+
+**Imported modules:**
+
+- `.._termstructure`
+- `Calendar`
+- `Compounding`
+- `Date`
+- `DayCounter`
+- `Frequency`
+- `InterestRate`
+- `TermStructure`
+- `bool`
+- `libcpp`
+- `libcpp.vector`
+- `quantlib._interest_rate`
+- `quantlib._quote`
+- `quantlib.compounding`
+- `quantlib.handle`
+
+---
+*Generated: 2025-11-18 08:04:21*
